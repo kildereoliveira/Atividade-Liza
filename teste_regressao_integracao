@@ -1,0 +1,75 @@
+
+const { test, expect } = require('@playwright/test');
+
+// Endereço do site local
+const SITE = 'http://127.0.0.1:8080/index.html';
+
+// Teste 1: verificar se a página abre corretamente
+test('A página deve carregar corretamente', async ({ page }) => {
+    await page.goto(SITE);
+
+    await expect(page).toHaveTitle(/Nikola Tesla/i);
+});
+
+// Teste 2: verificar o botão de modo escuro
+test('O botão de tema deve alternar entre claro e escuro', async ({ page }) => {
+    await page.goto(SITE);
+
+    const btnTema = page.locator('#btnTema');
+
+    await btnTema.click();
+
+    await expect(page.locator('body')).toHaveClass(/escuro/);
+
+    await btnTema.click();
+
+    await expect(page.locator('body')).not.toHaveClass(/escuro/);
+});
+
+// Teste 3: verificar o botão de curiosidades
+test('O botão deve esconder e mostrar as curiosidades', async ({ page }) => {
+    await page.goto(SITE);
+
+    const btnCuriosidades = page.locator('#btnCuriosidades');
+    const lista = page.locator('#curiosidades');
+
+    await btnCuriosidades.click();
+
+    await expect(lista).toBeHidden();
+
+    await btnCuriosidades.click();
+
+    await expect(lista).toBeVisible();
+});
+
+// Teste 4: verificar o aumento do texto
+test('O botão deve aumentar e diminuir o tamanho do texto', async ({ page }) => {
+    await page.goto(SITE);
+
+    const btnTexto = page.locator('#btnTexto');
+
+    await btnTexto.click();
+
+    await expect(page.locator('body')).toHaveClass(/texto-grande/);
+
+    await btnTexto.click();
+
+    await expect(page.locator('body')).not.toHaveClass(/texto-grande/);
+});
+
+// Teste 5: verificar integração entre HTML, CSS e JavaScript
+test('Os arquivos e os botões devem estar integrados', async ({ page }) => {
+    await page.goto(SITE);
+
+    await expect(page.locator('#btnTema')).toBeAttached();
+    await expect(page.locator('#btnCuriosidades')).toBeAttached();
+    await expect(page.locator('#btnTexto')).toBeAttached();
+
+    const css = await page.evaluate(() => {
+        return [...document.styleSheets].some(sheet =>
+            sheet.href && sheet.href.includes('style.css')
+        );
+    });
+
+    expect(css).toBeTruthy();
+});
